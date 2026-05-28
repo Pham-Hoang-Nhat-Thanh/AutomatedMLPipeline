@@ -59,7 +59,7 @@ mlflow:
 
 retries:
   default: 3
-  retry_delay_minutes: 5
+  retry_delay_minutes: 1
   exponential_backoff: true
   max_retry_delay_minutes: 30
 
