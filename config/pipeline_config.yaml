@@ -1,0 +1,70 @@
+pipeline:
+  name: ml_training_pipeline
+  owner: ml-team
+  schedule: "0 2 * * *"      # daily 02:00 UTC
+  catchup: false
+  max_active_runs: 1
+  tags: [ml, training, automated]
+
+environment:
+  # Full path to conda env python. Leave blank to use setup DAG auto-created env.
+  # Example: /home/user/miniconda3/envs/my_env/bin/python
+  python_path: ""
+
+data:
+  id_column: id
+  target_column: target
+  source_path: ""
+  staging_dir: /opt/airflow/data/staging
+  test_split: 0.2
+  random_state: 42
+  max_null_rate: 0.05
+  expected_columns:
+    - id
+    - feature_a
+    - feature_b
+    - feature_c
+    - target
+
+model:
+  pretrained_model_path: ""
+  type: xgboost # options: xgboost, lightgbm, random_forest
+  accuracy_threshold: 0.50
+  cv_folds: 5
+  output_dir: /opt/airflow/models
+
+  xgboost:
+    n_estimators: 300
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+
+  lightgbm:
+    n_estimators: 300
+    learning_rate: 0.05
+    num_leaves: 63
+    random_state: 42
+
+  random_forest:
+    n_estimators: 200
+    max_depth: 12
+    random_state: 42
+
+mlflow:
+  tracking_uri: http://mlflow:5000
+  experiment_name: ml_training_pipeline
+  registered_model_name: ml_pipeline_model
+
+retries:
+  default: 3
+  retry_delay_minutes: 5
+  exponential_backoff: true
+  max_retry_delay_minutes: 30
+
+notifications:
+  slack_webhook_env: SLACK_WEBHOOK_URL  # set this env var
+  slack_channel: "#ml-alerts"
+  email_on_failure: true
+  email: ml-alerts@yourcompany.com
