@@ -125,7 +125,7 @@ pytest tests/ -v
 ## Project structure
 
 ```
-ml_pipeline/
+project_root/
 ├── dags/
 │   ├── ml_training_pipeline.py      # main training DAG
 │   ├── ml_setup_dag.py              # GPU + conda environment setup DAG
